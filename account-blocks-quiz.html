@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Knowledge Review – Account Blocks</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #f5f4f0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+  }
+
+  .quiz-card {
+    background: #fff;
+    border-radius: 16px;
+    border: 1px solid #e2e0d8;
+    max-width: 620px;
+    width: 100%;
+    overflow: hidden;
+  }
+
+  .quiz-header {
+    background: #1a3a5c;
+    padding: 1.75rem 2rem;
+    color: #fff;
+  }
+
+  .quiz-header .label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #8fb8d8;
+    margin-bottom: 0.5rem;
+  }
+
+  .quiz-header h1 {
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: #fff;
+  }
+
+  .progress-bar-wrap {
+    background: rgba(255,255,255,0.15);
+    border-radius: 99px;
+    height: 5px;
+    margin-top: 1.25rem;
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    background: #5bbcff;
+    height: 100%;
+    border-radius: 99px;
+    transition: width 0.4s ease;
+  }
+
+  .progress-label {
+    font-size: 12px;
+    color: #8fb8d8;
+    margin-top: 0.5rem;
+  }
+
+  .quiz-body {
+    padding: 2rem;
+  }
+
+  .question-num {
+    font-size: 12px;
+    font-weight: 600;
+    color: #8a8880;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 0.75rem;
+  }
+
+  .question-text {
+    font-size: 17px;
+    font-weight: 500;
+    color: #1a1a18;
+    line-height: 1.5;
+    margin-bottom: 1.5rem;
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .option-btn {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 0.875rem 1rem;
+    border-radius: 10px;
+    border: 1.5px solid #e2e0d8;
+    background: #fafaf8;
+    cursor: pointer;
+    text-align: left;
+    font-size: 15px;
+    color: #2a2a28;
+    font-family: inherit;
+    transition: border-color 0.15s, background 0.15s, transform 0.1s;
+    line-height: 1.4;
+  }
+
+  .option-btn:hover:not(:disabled) {
+    border-color: #1a3a5c;
+    background: #f0f6ff;
+    transform: translateX(2px);
+  }
+
+  .option-btn:disabled { cursor: default; }
+
+  .option-btn .marker {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 1.5px solid #ccc;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 11px;
+    font-weight: 700;
+    color: #888;
+    transition: all 0.15s;
+  }
+
+  .option-btn.correct {
+    border-color: #1e7a4a;
+    background: #edf7f1;
+  }
+
+  .option-btn.correct .marker {
+    background: #1e7a4a;
+    border-color: #1e7a4a;
+    color: #fff;
+  }
+
+  .option-btn.incorrect {
+    border-color: #c0392b;
+    background: #fdf0ef;
+  }
+
+  .option-btn.incorrect .marker {
+    background: #c0392b;
+    border-color: #c0392b;
+    color: #fff;
+  }
+
+  .option-btn.dimmed {
+    opacity: 0.45;
+  }
+
+  .feedback {
+    margin-top: 1.25rem;
+    padding: 0.875rem 1rem;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 500;
+    display: none;
+    align-items: center;
+    gap: 10px;
+    line-height: 1.4;
+  }
+
+  .feedback.show { display: flex; }
+
+  .feedback.correct-fb {
+    background: #edf7f1;
+    border: 1px solid #1e7a4a;
+    color: #1a5c38;
+  }
+
+  .feedback.incorrect-fb {
+    background: #fdf0ef;
+    border: 1px solid #c0392b;
+    color: #8b2315;
+  }
+
+  .feedback .fb-icon {
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  .quiz-footer {
+    padding: 1.25rem 2rem 2rem;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+  }
+
+  .btn-next, .btn-retry {
+    padding: 0.7rem 1.5rem;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    font-family: inherit;
+    transition: opacity 0.15s, transform 0.1s;
+  }
+
+  .btn-next {
+    background: #1a3a5c;
+    color: #fff;
+    display: none;
+  }
+
+  .btn-next:hover { opacity: 0.88; transform: translateY(-1px); }
+
+  .btn-retry {
+    background: #fff;
+    color: #1a3a5c;
+    border: 1.5px solid #1a3a5c;
+    display: none;
+  }
+
+  .btn-retry:hover { background: #f0f6ff; }
+
+  .results-screen {
+    display: none;
+    padding: 2rem;
+    text-align: center;
+  }
+
+  .results-screen .score-circle {
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    background: #1a3a5c;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1.5rem;
+  }
+
+  .results-screen .score-num {
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .results-screen .score-denom {
+    font-size: 13px;
+    opacity: 0.7;
+  }
+
+  .results-screen h2 {
+    font-size: 20px;
+    font-weight: 600;
+    color: #1a1a18;
+    margin-bottom: 0.5rem;
+  }
+
+  .results-screen p {
+    font-size: 15px;
+    color: #555;
+    line-height: 1.6;
+    margin-bottom: 1.5rem;
+  }
+
+  .results-screen .btn-retry-full {
+    display: inline-block;
+    padding: 0.75rem 2rem;
+    background: #1a3a5c;
+    color: #fff;
+    border-radius: 8px;
+    border: none;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: opacity 0.15s;
+  }
+
+  .results-screen .btn-retry-full:hover { opacity: 0.88; }
+
+  .results-screen .wrong-list {
+    margin-top: 1.5rem;
+    text-align: left;
+    background: #fdf0ef;
+    border: 1px solid #f0c5c0;
+    border-radius: 10px;
+    padding: 1rem 1.25rem;
+  }
+
+  .results-screen .wrong-list h3 {
+    font-size: 13px;
+    font-weight: 600;
+    color: #8b2315;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 0.5rem;
+  }
+
+  .results-screen .wrong-list ul {
+    list-style: none;
+    padding: 0;
+  }
+
+  .results-screen .wrong-list ul li {
+    font-size: 14px;
+    color: #5a1a12;
+    padding: 3px 0;
+  }
+
+  .results-screen .wrong-list ul li::before {
+    content: "• ";
+    color: #c0392b;
+  }
+
+  .perfect {
+    background: #edf7f1;
+    border-radius: 10px;
+    padding: 0.75rem 1rem;
+    font-size: 14px;
+    color: #1a5c38;
+    font-weight: 500;
+    margin-top: 0.5rem;
+    display: inline-block;
+  }
+</style>
+</head>
+<body>
+
+<div class="quiz-card" role="main" aria-label="Knowledge review quiz on account blocks">
+  <div class="quiz-header">
+    <div class="label">Knowledge Review</div>
+    <h1>Test your knowledge of account blocks</h1>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="progressBar" style="width: 0%"></div>
+    </div>
+    <div class="progress-label" id="progressLabel">Question 1 of 2</div>
+  </div>
+
+  <div id="quizScreen">
+    <div class="quiz-body">
+      <div class="question-num" id="questionNum">Question 1</div>
+      <div class="question-text" id="questionText"></div>
+      <div class="options" id="optionsContainer" role="list"></div>
+      <div class="feedback" id="feedback" role="alert">
+        <span class="fb-icon" id="fbIcon"></span>
+        <span id="fbText"></span>
+      </div>
+    </div>
+    <div class="quiz-footer">
+      <button class="btn-retry" id="btnRetry" onclick="retryQuestion()">Try again</button>
+      <button class="btn-next" id="btnNext" onclick="nextQuestion()">Next question →</button>
+    </div>
+  </div>
+
+  <div class="results-screen" id="resultsScreen">
+    <div class="score-circle">
+      <span class="score-num" id="scoreNum"></span>
+      <span class="score-denom" id="scoreDenom"></span>
+    </div>
+    <h2 id="resultsHeading"></h2>
+    <p id="resultsMsg"></p>
+    <div id="wrongListSection" class="wrong-list" style="display:none">
+      <h3>Questions to revisit</h3>
+      <ul id="wrongList"></ul>
+    </div>
+    <br>
+    <button class="btn-retry-full" onclick="restartQuiz()">Retake quiz</button>
+  </div>
+</div>
+
+<script>
+const questions = [
+  {
+    id: 1,
+    text: "When should I override a Cash Fee block?",
+    options: [
+      "When the patron is checking out an item owned by the Law Library",
+      "When the patron asks nicely",
+      "When the block has a red warning sign next to it"
+    ],
+    correct: 0
+  },
+  {
+    id: 2,
+    text: "Who should a patron contact to remove a block from their account?",
+    options: [
+      "Alma Support",
+      "Main Library",
+      "The Provost's Office",
+      "The Bursar's Office"
+    ],
+    correct: 1
+  }
+];
+
+const labels = ['A', 'B', 'C', 'D'];
+let current = 0;
+let score = 0;
+let answeredCorrectly = [];
+let wrongQuestions = [];
+let questionAttempted = [];
+
+function shuffle(arr) {
+  let a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+let shuffledOptions = [];
+
+function loadQuestion() {
+  const q = questions[current];
+  document.getElementById('questionNum').textContent = 'Question ' + (current + 1);
+  document.getElementById('questionText').textContent = q.text;
+  document.getElementById('progressLabel').textContent = 'Question ' + (current + 1) + ' of ' + questions.length;
+  document.getElementById('progressBar').style.width = (current / questions.length * 100) + '%';
+
+  const correctAnswer = q.options[q.correct];
+  shuffledOptions = shuffle(q.options);
+
+  const container = document.getElementById('optionsContainer');
+  container.innerHTML = '';
+
+  shuffledOptions.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.setAttribute('role', 'listitem');
+    btn.innerHTML = '<span class="marker">' + labels[i] + '</span>' + opt;
+    btn.onclick = () => selectAnswer(btn, opt, correctAnswer, q.text);
+    container.appendChild(btn);
+  });
+
+  const fb = document.getElementById('feedback');
+  fb.className = 'feedback';
+  document.getElementById('btnNext').style.display = 'none';
+  document.getElementById('btnRetry').style.display = 'none';
+}
+
+function selectAnswer(btn, selected, correctAnswer, questionText) {
+  const allBtns = document.querySelectorAll('.option-btn');
+  allBtns.forEach(b => b.disabled = true);
+
+  const isCorrect = selected === correctAnswer;
+  const feedback = document.getElementById('feedback');
+  const fbIcon = document.getElementById('fbIcon');
+  const fbText = document.getElementById('fbText');
+
+  if (isCorrect) {
+    btn.className = 'option-btn correct';
+    allBtns.forEach(b => { if (b !== btn) b.className = 'option-btn dimmed'; });
+    feedback.className = 'feedback correct-fb show';
+    fbIcon.textContent = '✓';
+    fbText.textContent = 'Correct! Great work.';
+    if (!answeredCorrectly.includes(current)) {
+      answeredCorrectly.push(current);
+    }
+    const idx = wrongQuestions.findIndex(w => w.q === questionText);
+    if (idx !== -1) wrongQuestions.splice(idx, 1);
+    document.getElementById('btnRetry').style.display = 'none';
+    document.getElementById('btnNext').style.display = 'inline-block';
+    if (current === questions.length - 1) {
+      document.getElementById('btnNext').textContent = 'See results →';
+    } else {
+      document.getElementById('btnNext').textContent = 'Next question →';
+    }
+  } else {
+    btn.className = 'option-btn incorrect';
+    allBtns.forEach(b => { if (b !== btn) b.className = 'option-btn dimmed'; });
+    feedback.className = 'feedback incorrect-fb show';
+    fbIcon.textContent = '✗';
+    fbText.textContent = 'Not quite — give it another try!';
+    if (!wrongQuestions.some(w => w.q === questionText)) {
+      wrongQuestions.push({ q: questionText });
+    }
+    document.getElementById('btnRetry').style.display = 'inline-block';
+    document.getElementById('btnNext').style.display = 'none';
+  }
+}
+
+function retryQuestion() {
+  loadQuestion();
+}
+
+function nextQuestion() {
+  current++;
+  if (current >= questions.length) {
+    showResults();
+  } else {
+    loadQuestion();
+  }
+}
+
+function showResults() {
+  document.getElementById('quizScreen').style.display = 'none';
+  const resultsScreen = document.getElementById('resultsScreen');
+  resultsScreen.style.display = 'block';
+  document.getElementById('progressBar').style.width = '100%';
+  document.getElementById('progressLabel').textContent = 'Complete!';
+
+  const total = questions.length;
+  const correct = answeredCorrectly.length;
+  document.getElementById('scoreNum').textContent = correct;
+  document.getElementById('scoreDenom').textContent = 'of ' + total;
+
+  const heading = document.getElementById('resultsHeading');
+  const msg = document.getElementById('resultsMsg');
+  const wrongSection = document.getElementById('wrongListSection');
+  const wrongList = document.getElementById('wrongList');
+
+  if (correct === total) {
+    heading.textContent = 'Perfect score! 🎉';
+    msg.innerHTML = 'You nailed every question. You\'re ready to handle account blocks at the circulation desk. <span class="perfect">✓ All answers correct</span>';
+    wrongSection.style.display = 'none';
+  } else {
+    heading.textContent = 'Good effort — keep going!';
+    msg.textContent = 'You got ' + correct + ' out of ' + total + ' right. Retake the quiz to get a perfect score — you\'ve got this!';
+    wrongSection.style.display = 'block';
+    wrongList.innerHTML = '';
+    wrongQuestions.forEach(w => {
+      const li = document.createElement('li');
+      li.textContent = w.q;
+      wrongList.appendChild(li);
+    });
+  }
+}
+
+function restartQuiz() {
+  current = 0;
+  score = 0;
+  answeredCorrectly = [];
+  wrongQuestions = [];
+  document.getElementById('quizScreen').style.display = 'block';
+  document.getElementById('resultsScreen').style.display = 'none';
+  loadQuestion();
+}
+
+loadQuestion();
+</script>
+</body>
+</html>
